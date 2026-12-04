@@ -15,6 +15,7 @@ export const navMain: NavGroup[] = [
   },
   {
     title: "Getting Started",
+    collapsed: true,
     items: [
       { title: "How can I start?", url: "/docs/how-can-i-start", icon: BookText },
       { title: "How it works",     url: "/docs/how-it-works",    icon: BookText },
