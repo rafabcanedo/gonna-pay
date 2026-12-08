@@ -20,6 +20,7 @@ type CostFilters struct {
 	Type     CostType
 	MinValue *float64
 	MaxValue *float64
+	GroupID  string
 }
 
 type ContactFilters struct {

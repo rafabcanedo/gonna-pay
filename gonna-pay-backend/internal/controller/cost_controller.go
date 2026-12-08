@@ -67,6 +67,7 @@ func (cc *CostController) CreateCost(c *gin.Context) {
 // @Param        type      query     string  false  "Filtrar por tipo"       Enums(solo, group)
 // @Param        minValue  query     number  false  "Valor mínimo"
 // @Param        maxValue  query     number  false  "Valor máximo"
+// @Param        groupId   query     string  false  "Filtrar por ID do grupo"
 // @Success      200  {object}  response.CostsListResponse
 // @Failure      401  {object}  rest_errors.RestErrors
 // @Failure      500  {object}  rest_errors.RestErrors
@@ -80,6 +81,7 @@ func (cc *CostController) FindAllCosts(c *gin.Context) {
 		Category: c.Query("category"),
 		Period:   domains.CostPeriod(c.Query("period")),
 		Type:     domains.CostType(c.Query("type")),
+		GroupID:  c.Query("groupId"),
 	}
 	if v := c.Query("minValue"); v != "" {
 		if parsed, err := strconv.ParseFloat(v, 64); err == nil {

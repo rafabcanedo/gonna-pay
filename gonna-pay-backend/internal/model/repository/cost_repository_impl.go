@@ -120,6 +120,11 @@ func buildCostConditions(col, userID string, filters domains.CostFilters) ([]str
 		args = append(args, *filters.MaxValue)
 		idx++
 	}
+	if filters.GroupID != "" {
+		conditions = append(conditions, fmt.Sprintf(col+"group_id = $%d", idx))
+		args = append(args, filters.GroupID)
+		idx++
+	}
 
 	return conditions, args, idx
 }

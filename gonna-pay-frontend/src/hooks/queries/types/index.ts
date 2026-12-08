@@ -14,4 +14,5 @@ export type CostQueryFilters = {
   type?: string
   minValue?: number
   maxValue?: number
+  groupId?: string
 }

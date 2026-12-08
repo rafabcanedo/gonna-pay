@@ -8,6 +8,7 @@ import { BadgeType } from '@/utils/badge-types'
 import { getInitials } from '@/utils/get-initials'
 import { AddMember } from '../add-member'
 import { EditGroup } from '../edit-group'
+import { GroupCosts } from '../group-costs'
 import { Button } from '@/components/ui/button'
 import { ChevronLeft, Loader2, Pencil, X } from 'lucide-react'
 import {
@@ -97,6 +98,8 @@ export const GroupDetails = ({ groupId }: IGroupDetailProps) => {
         </div>
         <AddMember groupId={groupId} currentMembers={group.members} />
       </div>
+
+      <GroupCosts groupId={groupId} />
 
       <AlertDialog>
         <AlertDialogTrigger asChild>
