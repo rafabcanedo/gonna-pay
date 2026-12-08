@@ -107,7 +107,7 @@ export const GroupDetails = ({ groupId }: IGroupDetailProps) => {
       >
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="ghost" className="w-40 text-red-400 hover:bg-red-300 hover:text-stone-50">
+            <Button variant="outline" className="w-40 text-red-400 border-red-200 hover:bg-red-50 hover:text-red-500">
               Delete Group
             </Button>
           </AlertDialogTrigger>

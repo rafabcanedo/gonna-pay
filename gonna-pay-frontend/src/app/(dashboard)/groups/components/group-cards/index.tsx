@@ -5,8 +5,7 @@ import Link from "next/link";
 import { BadgeType } from "@/utils/badge-types";
 import { getInitials } from '@/utils/get-initials'
 import { IPropsGroupCards } from './interfaces'
-
-const AVATAR_LIMIT = 3
+import { AVATAR_LIMIT } from "./constants";
 
 export const GroupCards: FC<IPropsGroupCards> = ({ group }) => {
   const members = group.members ?? []
@@ -23,11 +22,11 @@ export const GroupCards: FC<IPropsGroupCards> = ({ group }) => {
           <BadgeType type={group.category} />
         </div>
         <div className="flex items-center">
-          {visible.map((member, i) => (
+          {visible.map((member, index) => (
             <div
               key={member.id}
               title={member.name}
-              className={`flex items-center justify-center w-8 h-8 rounded-full bg-zinc-100 border-2 border-white text-zinc-600 font-poppins text-xs font-medium select-none${i > 0 ? ' -ml-2' : ''}`}
+              className={`flex items-center justify-center w-8 h-8 rounded-full bg-zinc-100 border-2 border-white text-zinc-600 font-poppins text-xs font-medium select-none${index > 0 ? ' -ml-2' : ''}`}
             >
               {getInitials(member.name)}
             </div>
