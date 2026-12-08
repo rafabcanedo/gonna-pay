@@ -37,7 +37,7 @@ export const TableGroup = () => {
         />
       </div>
       <span className="font-poppins text-sm text-zinc-400">{total} {total === 1 ? 'group' : 'groups'}</span>
-      <div className="flex flex-col gap-4 max-w-xl">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {groups.map((group) => (
           <GroupCards key={group.id} group={group} />
         ))}
