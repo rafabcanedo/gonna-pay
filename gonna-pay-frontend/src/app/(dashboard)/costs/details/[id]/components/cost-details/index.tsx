@@ -27,7 +27,7 @@ export const CostDetails = ({ costId }: IPropsCostDetails) => {
   const { mutateAsync: updateCost, isPending } = useUpdateCost()
 
   const groupOptions = [
-    { label: 'No group', value: '' },
+    { label: 'No group', value: '__none__' },
     ...(groupsData?.data ?? []).map((g) => ({ label: g.name, value: g.id })),
   ]
 
@@ -38,7 +38,7 @@ export const CostDetails = ({ costId }: IPropsCostDetails) => {
       totalValue: cached ? String(cached.totalValue) : '',
       category: (cached?.category ?? '') as TransactionCategory,
       ownerPercentage: cached ? String(cached.ownerPercentage) : '',
-      groupId: cached?.groupId ?? '',
+      groupId: cached?.groupId || '__none__',
     }
   }
 
@@ -58,7 +58,7 @@ export const CostDetails = ({ costId }: IPropsCostDetails) => {
         totalValue: String(cost.totalValue),
         category: cost.category,
         ownerPercentage: String(cost.ownerPercentage),
-        groupId: cost.groupId ?? '',
+        groupId: cost.groupId || '__none__',
       })
     }
   }, [cost, reset])
@@ -71,7 +71,7 @@ export const CostDetails = ({ costId }: IPropsCostDetails) => {
         ...(data.totalValue ? { totalValue: Number(data.totalValue) } : {}),
         ...(data.category ? { category: data.category } : {}),
         ...(data.ownerPercentage ? { ownerPercentage: Number(data.ownerPercentage) } : {}),
-        ...(dirtyFields.groupId ? { groupId: data.groupId } : {}),
+        ...(dirtyFields.groupId ? { groupId: data.groupId === '__none__' ? '' : data.groupId } : {}),
       },
     })
     reset(data)
