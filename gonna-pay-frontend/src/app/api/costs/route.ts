@@ -3,11 +3,11 @@ import { API_BASE_URL } from '../constants'
 
 export async function GET(request: NextRequest) {
   try {
-    const { searchParams } = request.nextUrl
+    const { search } = new URL(request.url)
 
     const accessToken = request.cookies.get('access_token')?.value
 
-    const res = await fetch(`${API_BASE_URL}/costs?${searchParams}`, {
+    const res = await fetch(`${API_BASE_URL}/costs${search}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
