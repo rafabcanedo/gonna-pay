@@ -188,9 +188,14 @@ func (r *costRepository) Update(ctx context.Context, id string, cost *domains.Co
 		}
 	}
 
+	var groupID interface{}
+	if cost.GroupID != "" {
+		groupID = cost.GroupID
+	}
+
 	_, err := r.db.ExecContext(ctx,
-		`UPDATE cost_entities SET cost_name=$1, total_value=$2, owner_percentage=$3, category=$4, splits=$5::jsonb, updated_at=$6 WHERE id=$7`,
-		cost.CostName, cost.TotalValue, cost.OwnerPercentage, cost.Category, splitsJSON, now, id,
+		`UPDATE cost_entities SET cost_name=$1, total_value=$2, owner_percentage=$3, category=$4, splits=$5::jsonb, group_id=$6, updated_at=$7 WHERE id=$8`,
+		cost.CostName, cost.TotalValue, cost.OwnerPercentage, cost.Category, splitsJSON, groupID, now, id,
 	)
 	if err != nil {
 		return nil, err

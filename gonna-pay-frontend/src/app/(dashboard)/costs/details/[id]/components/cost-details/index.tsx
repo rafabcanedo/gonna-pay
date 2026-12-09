@@ -12,6 +12,7 @@ import { HookFormTextInput } from '@/components/hook-form-text-input'
 import { HookFormSelect } from '@/components/hook-form-select'
 import { editCostSchema } from '@/validations/schemas'
 import { useCostQuery } from '@/hooks/queries/use-cost-query'
+import { useGroupsQuery } from '@/hooks/queries/use-group-query'
 import { useUpdateCost } from '@/hooks/mutations/use-cost-mutations'
 import { COST_CATEGORY_FORM_OPTIONS } from '@/app/(dashboard)/costs/constants'
 import { TransactionCategory, type CostDetail } from '@/types'
@@ -22,7 +23,13 @@ export const CostDetails = ({ costId }: IPropsCostDetails) => {
   const router = useRouter()
   const queryClient = useQueryClient()
   const { data: cost } = useCostQuery(costId)
+  const { data: groupsData } = useGroupsQuery()
   const { mutateAsync: updateCost, isPending } = useUpdateCost()
+
+  const groupOptions = [
+    { label: 'No group', value: '' },
+    ...(groupsData?.data ?? []).map((g) => ({ label: g.name, value: g.id })),
+  ]
 
   const getDefaultValues = () => {
     const cached = queryClient.getQueryData<CostDetail>(['costs', costId])
@@ -31,6 +38,7 @@ export const CostDetails = ({ costId }: IPropsCostDetails) => {
       totalValue: cached ? String(cached.totalValue) : '',
       category: (cached?.category ?? '') as TransactionCategory,
       ownerPercentage: cached ? String(cached.ownerPercentage) : '',
+      groupId: cached?.groupId ?? '',
     }
   }
 
@@ -41,7 +49,7 @@ export const CostDetails = ({ costId }: IPropsCostDetails) => {
   })
 
   const { handleSubmit, formState, reset } = methods
-  const { isSubmitting, isDirty } = formState
+  const { isSubmitting, isDirty, dirtyFields } = formState
 
   useEffect(() => {
     if (cost) {
@@ -50,6 +58,7 @@ export const CostDetails = ({ costId }: IPropsCostDetails) => {
         totalValue: String(cost.totalValue),
         category: cost.category,
         ownerPercentage: String(cost.ownerPercentage),
+        groupId: cost.groupId ?? '',
       })
     }
   }, [cost, reset])
@@ -62,6 +71,7 @@ export const CostDetails = ({ costId }: IPropsCostDetails) => {
         ...(data.totalValue ? { totalValue: Number(data.totalValue) } : {}),
         ...(data.category ? { category: data.category } : {}),
         ...(data.ownerPercentage ? { ownerPercentage: Number(data.ownerPercentage) } : {}),
+        ...(dirtyFields.groupId ? { groupId: data.groupId } : {}),
       },
     })
     reset(data)
@@ -95,6 +105,13 @@ export const CostDetails = ({ costId }: IPropsCostDetails) => {
                 options={COST_CATEGORY_FORM_OPTIONS}
               />
               <HookFormTextInput title="Your percentage (optional)" name="ownerPercentage" label="50" type="number" />
+              <HookFormSelect
+                name="groupId"
+                label="Group (optional)"
+                placeholder="Select a group"
+                groupLabel="Groups"
+                options={groupOptions}
+              />
             </CardContent>
             <CardFooter>
               <Button

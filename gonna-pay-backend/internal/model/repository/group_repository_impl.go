@@ -214,7 +214,7 @@ func (r *groupRepository) Delete(ctx context.Context, id string) error {
 	defer tx.Rollback()
 
 	_, err = tx.ExecContext(ctx,
-		`UPDATE cost_entities SET owner_percentage = 100, splits = NULL WHERE group_id = $1`,
+		`UPDATE cost_entities SET owner_percentage = 100, splits = NULL, group_id = NULL WHERE group_id = $1`,
 		id,
 	)
 	if err != nil {

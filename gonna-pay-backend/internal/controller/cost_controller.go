@@ -167,7 +167,7 @@ func (cc *CostController) UpdateCost(c *gin.Context) {
 
 	cost := domains.NewCost(userID, "", req.CostName, req.Category, req.TotalValue, 0)
 
-	updated, err := cc.service.Update(c.Request.Context(), id, userID, cost, req.OwnerPercentage)
+	updated, err := cc.service.Update(c.Request.Context(), id, userID, cost, req.OwnerPercentage, req.GroupID)
 	if err != nil {
 		httputil.RespondError(c, err)
 		return

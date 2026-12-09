@@ -267,7 +267,7 @@ func TestUpdateCost(t *testing.T) {
 		cc := controller.NewCostController(mockService)
 
 		m := testutil.NewCostMock()
-		mockService.EXPECT().Update(gomock.Any(), m.ID, testutil.UserID, gomock.Any(), gomock.Any()).Return(m.Cost, nil)
+		mockService.EXPECT().Update(gomock.Any(), m.ID, testutil.UserID, gomock.Any(), gomock.Any(), gomock.Any()).Return(m.Cost, nil)
 
 		ctx, rec := testutil.NewTestContext()
 		testutil.SetAuthUser(ctx, testutil.UserID)
@@ -288,7 +288,7 @@ func TestUpdateCost(t *testing.T) {
 		cc := controller.NewCostController(mockService)
 
 		m := testutil.NewCostMock()
-		mockService.EXPECT().Update(gomock.Any(), m.ID, testutil.UserID, gomock.Any(), gomock.Any()).Return(m.Cost, nil)
+		mockService.EXPECT().Update(gomock.Any(), m.ID, testutil.UserID, gomock.Any(), gomock.Any(), gomock.Any()).Return(m.Cost, nil)
 
 		ctx, rec := testutil.NewTestContext()
 		testutil.SetAuthUser(ctx, testutil.UserID)
@@ -322,7 +322,7 @@ func TestUpdateCost(t *testing.T) {
 		mockService := mocks.NewMockCostService(ctrl)
 		cc := controller.NewCostController(mockService)
 
-		mockService.EXPECT().Update(gomock.Any(), testutil.CostID, testutil.UserID, gomock.Any(), gomock.Any()).Return(nil, domains.NewNotFoundError("cost not found"))
+		mockService.EXPECT().Update(gomock.Any(), testutil.CostID, testutil.UserID, gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, domains.NewNotFoundError("cost not found"))
 
 		ctx, rec := testutil.NewTestContext()
 		testutil.SetAuthUser(ctx, testutil.UserID)
