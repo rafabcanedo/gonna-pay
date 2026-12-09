@@ -137,6 +137,7 @@ export type UpdateCostInput = {
   totalValue?: number
   category?: TransactionCategory
   ownerPercentage?: number
+  groupId?: string
 }
 
 export interface IRestError {
