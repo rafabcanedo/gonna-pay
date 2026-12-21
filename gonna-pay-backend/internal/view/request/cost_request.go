@@ -13,4 +13,5 @@ type UpdateCostRequest struct {
 	TotalValue      float64  `json:"totalValue"      binding:"omitempty,gt=0"`
 	Category        string   `json:"category"        binding:"omitempty,oneof=Dinner Lunch Entertainment Travel Others"`
 	OwnerPercentage *float64 `json:"ownerPercentage"`
+	GroupID         *string  `json:"groupId"`
 }

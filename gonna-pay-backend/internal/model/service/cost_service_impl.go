@@ -12,7 +12,7 @@ import (
 
 type CostService interface {
 	Create(ctx context.Context, cost *domains.Cost, ownerPercentage *float64) (*domains.Cost, error)
-	Update(ctx context.Context, id, userID string, cost *domains.Cost, ownerPercentage *float64) (*domains.Cost, error)
+	Update(ctx context.Context, id, userID string, cost *domains.Cost, ownerPercentage *float64, newGroupID *string) (*domains.Cost, error)
 	FindAll(ctx context.Context, userID string, page, limit int, filters domains.CostFilters) ([]*domains.Cost, int64, error)
 	FindByID(ctx context.Context, id, userID string) (*domains.Cost, error)
 	Delete(ctx context.Context, id, userID string) error
@@ -101,7 +101,7 @@ func (s *costService) findAndAuthorize(ctx context.Context, id, userID string) (
 	return cost, nil
 }
 
-func (s *costService) Update(ctx context.Context, id, userID string, cost *domains.Cost, ownerPercentage *float64) (*domains.Cost, error) {
+func (s *costService) Update(ctx context.Context, id, userID string, cost *domains.Cost, ownerPercentage *float64, newGroupID *string) (*domains.Cost, error) {
 	existing, err := s.findAndAuthorize(ctx, id, userID)
 	if err != nil {
 		return nil, err
@@ -117,7 +117,57 @@ func (s *costService) Update(ctx context.Context, id, userID string, cost *domai
 		existing.Category = cost.Category
 	}
 
-	if existing.GroupID != "" {
+	switch {
+	case newGroupID != nil && *newGroupID == "":
+		existing.GroupID = ""
+		existing.GroupName = ""
+		existing.Splits = nil
+		existing.OwnerPercentage = 100
+
+	case newGroupID != nil && *newGroupID != existing.GroupID:
+		group, err := s.groupRepo.FindByID(ctx, *newGroupID)
+		if err != nil {
+			if !errors.Is(err, domains.ErrNotFound) {
+				logger.Error("error fetching new group for cost update", err)
+			}
+			return nil, err
+		}
+		if group.OwnerID != userID {
+			return nil, domains.NewForbiddenError("access denied")
+		}
+
+		members, err := s.groupRepo.GetMembers(ctx, *newGroupID)
+		if err != nil {
+			logger.Error("error fetching group members for cost update", err)
+			return nil, err
+		}
+
+		existing.GroupID = *newGroupID
+		existing.GroupName = group.Name
+
+		memberCount := len(members)
+		if ownerPercentage != nil {
+			if *ownerPercentage <= 0 || *ownerPercentage >= 100 {
+				return nil, domains.NewInvalidInputError("ownerPercentage must be between 0 and 100 (exclusive)")
+			}
+			existing.OwnerPercentage = *ownerPercentage
+		} else {
+			existing.OwnerPercentage = math.Round((100.0/float64(memberCount+1))*100) / 100
+		}
+
+		memberPercentage := math.Round(((100-existing.OwnerPercentage)/float64(memberCount))*100) / 100
+		memberValue := math.Round((existing.TotalValue*memberPercentage/100)*100) / 100
+		existing.Splits = make([]domains.Split, memberCount)
+		for i, m := range members {
+			existing.Splits[i] = domains.Split{
+				ContactID:   m.ID,
+				ContactName: m.Name,
+				Value:       memberValue,
+				Percentage:  memberPercentage,
+			}
+		}
+
+	case existing.GroupID != "":
 		if ownerPercentage != nil {
 			if *ownerPercentage <= 0 || *ownerPercentage >= 100 {
 				return nil, domains.NewInvalidInputError("ownerPercentage must be between 0 and 100 (exclusive)")
@@ -133,7 +183,8 @@ func (s *costService) Update(ctx context.Context, id, userID string, cost *domai
 				existing.Splits[i].Value = memberValue
 			}
 		}
-	} else {
+
+	default:
 		existing.OwnerPercentage = 100
 	}
 

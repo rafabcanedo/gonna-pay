@@ -1,6 +1,5 @@
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
-import { GroupService } from '@/services'
-import { ContactService } from '@/services'
+import { GroupService, ContactService, CostService } from '@/services'
 import { GroupDetails } from './components/group-details'
 
 export default async function GroupDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -15,6 +14,10 @@ export default async function GroupDetailPage({ params }: { params: Promise<{ id
     queryClient.prefetchQuery({
       queryKey: ['contacts'],
       queryFn: () => ContactService.getAll(),
+    }),
+    queryClient.prefetchQuery({
+      queryKey: ['costs', { page: 1, limit: 5, groupId: id }],
+      queryFn: () => CostService.getAll(new URLSearchParams({ page: '1', limit: '5', groupId: id })),
     }),
   ])
 

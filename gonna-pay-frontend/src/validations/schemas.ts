@@ -93,6 +93,7 @@ export const editCostSchema = yup.object({
       const num = Number(val);
       return !isNaN(num) && num > 0 && num < 100;
     }),
+  groupId: yup.string().optional(),
 });
 
 export const resetPasswordSchema = yup.object({

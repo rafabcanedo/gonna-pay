@@ -17,6 +17,7 @@ export function useCostsQuery(page = 1, limit = 20, filters?: CostQueryFilters) 
       if (filters?.type) params.set('type', filters.type)
       if (filters?.minValue !== undefined) params.set('minValue', String(filters.minValue))
       if (filters?.maxValue !== undefined) params.set('maxValue', String(filters.maxValue))
+      if (filters?.groupId) params.set('groupId', filters.groupId)
       return CostService.getAll(params)
     },
     staleTime: QUERY_STALE_TIME,

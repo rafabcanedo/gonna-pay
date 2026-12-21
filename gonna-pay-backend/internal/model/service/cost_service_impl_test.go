@@ -217,7 +217,7 @@ func TestCostService_Update(t *testing.T) {
 		mockRepo.EXPECT().FindByID(gomock.Any(), m.ID).Return(m.Cost, nil)
 		mockRepo.EXPECT().Update(gomock.Any(), m.ID, gomock.Any()).Return(m.Cost, nil)
 
-		result, err := svc.Update(context.Background(), m.ID, testutil.UserID, incoming, nil)
+		result, err := svc.Update(context.Background(), m.ID, testutil.UserID, incoming, nil, nil)
 
 		assert.NoError(t, err)
 		assert.Equal(t, m.ID, result.ID)
@@ -238,7 +238,7 @@ func TestCostService_Update(t *testing.T) {
 			return m.Cost, nil
 		})
 
-		_, err := svc.Update(context.Background(), m.ID, testutil.UserID, incoming, nil)
+		_, err := svc.Update(context.Background(), m.ID, testutil.UserID, incoming, nil, nil)
 
 		assert.NoError(t, err)
 	})
@@ -252,7 +252,7 @@ func TestCostService_Update(t *testing.T) {
 		m := testutil.NewCostMock()
 		mockRepo.EXPECT().FindByID(gomock.Any(), m.ID).Return(m.Cost, nil)
 
-		_, err := svc.Update(context.Background(), m.ID, testutil.UserID, domains.NewCost(testutil.UserID, "", "X", testutil.CostCategory, 100, 0), float64Ptr(0))
+		_, err := svc.Update(context.Background(), m.ID, testutil.UserID, domains.NewCost(testutil.UserID, "", "X", testutil.CostCategory, 100, 0), float64Ptr(0), nil)
 
 		assert.ErrorIs(t, err, domains.ErrInvalidInput)
 	})
@@ -266,7 +266,7 @@ func TestCostService_Update(t *testing.T) {
 		m := testutil.NewCostMock()
 		mockRepo.EXPECT().FindByID(gomock.Any(), m.ID).Return(m.Cost, nil)
 
-		_, err := svc.Update(context.Background(), m.ID, testutil.UserID, domains.NewCost(testutil.UserID, "", "X", testutil.CostCategory, 100, 0), float64Ptr(100))
+		_, err := svc.Update(context.Background(), m.ID, testutil.UserID, domains.NewCost(testutil.UserID, "", "X", testutil.CostCategory, 100, 0), float64Ptr(100), nil)
 
 		assert.ErrorIs(t, err, domains.ErrInvalidInput)
 	})
@@ -279,7 +279,7 @@ func TestCostService_Update(t *testing.T) {
 
 		mockRepo.EXPECT().FindByID(gomock.Any(), testutil.CostID).Return(nil, domains.NewNotFoundError("cost not found"))
 
-		_, err := svc.Update(context.Background(), testutil.CostID, testutil.UserID, domains.NewCost(testutil.UserID, "", "X", testutil.CostCategory, 100, 0), nil)
+		_, err := svc.Update(context.Background(), testutil.CostID, testutil.UserID, domains.NewCost(testutil.UserID, "", "X", testutil.CostCategory, 100, 0), nil, nil)
 
 		assert.ErrorIs(t, err, domains.ErrNotFound)
 	})
@@ -293,7 +293,7 @@ func TestCostService_Update(t *testing.T) {
 		m := testutil.NewCostMock()
 		mockRepo.EXPECT().FindByID(gomock.Any(), m.ID).Return(m.Cost, nil)
 
-		_, err := svc.Update(context.Background(), m.ID, testutil.UserID2, domains.NewCost(testutil.UserID2, "", "X", testutil.CostCategory, 100, 0), nil)
+		_, err := svc.Update(context.Background(), m.ID, testutil.UserID2, domains.NewCost(testutil.UserID2, "", "X", testutil.CostCategory, 100, 0), nil, nil)
 
 		assert.ErrorIs(t, err, domains.ErrForbidden)
 	})
