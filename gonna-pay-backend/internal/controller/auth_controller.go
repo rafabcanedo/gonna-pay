@@ -30,7 +30,7 @@ func NewAuthController(userService service.UserService, authRepo repository.Auth
 }
 
 // @Summary      Login
-// @Description  Autentica o usuário e retorna cookies de sessão (access_token e refresh_token)
+// @Description  Autentica o usuário. Retorna cookies HttpOnly (web) e tokens no body (mobile)
 // @Tags         auth
 // @Accept       json
 // @Produce      json
@@ -220,6 +220,7 @@ func (ac *AuthController) Logout(c *gin.Context) {
 // @Failure      409   {object}  rest_errors.RestErrors  "Email já em uso"
 // @Failure      500   {object}  rest_errors.RestErrors
 // @Security     CookieAuth
+// @Security     BearerAuth
 // @Router       /auth/profile [put]
 func (ac *AuthController) UpdateProfile(c *gin.Context) {
 	userID := c.GetString("userID")
@@ -274,6 +275,7 @@ func (ac *AuthController) UpdateProfile(c *gin.Context) {
 // @Failure      404  {object}  rest_errors.RestErrors
 // @Failure      500  {object}  rest_errors.RestErrors
 // @Security     CookieAuth
+// @Security     BearerAuth
 // @Router       /auth/profile [get]
 func (ac *AuthController) GetProfile(c *gin.Context) {
 	userID := c.GetString("userID")
@@ -300,6 +302,7 @@ func (ac *AuthController) GetProfile(c *gin.Context) {
 // @Failure      404  {object}  rest_errors.RestErrors
 // @Failure      500  {object}  rest_errors.RestErrors
 // @Security     CookieAuth
+// @Security     BearerAuth
 // @Router       /auth/profile [delete]
 func (ac *AuthController) DeleteProfile(c *gin.Context) {
 	userID := c.GetString("userID")

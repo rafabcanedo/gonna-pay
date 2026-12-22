@@ -7,6 +7,11 @@
 // @in                          cookie
 // @name                        access_token
 
+// @securityDefinitions.apikey  BearerAuth
+// @in                          header
+// @name                        Authorization
+// @description                 Bearer token para clientes mobile. Formato: "Bearer <token>"
+
 package main
 
 import (
