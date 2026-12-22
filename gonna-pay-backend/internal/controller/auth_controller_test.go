@@ -80,6 +80,8 @@ func TestLogin(t *testing.T) {
 		json.Unmarshal(rec.Body.Bytes(), &body)
 		assert.Equal(t, "Login successful", body["message"])
 		assert.NotNil(t, body["user"])
+		assert.NotNil(t, body["access_token"])
+		assert.NotNil(t, body["refresh_token"])
 		cookies := rec.Result().Cookies()
 		assert.True(t, hasCookie(cookies, "access_token"))
 		assert.True(t, hasCookie(cookies, "refresh_token"))
@@ -138,7 +140,7 @@ func TestLogin(t *testing.T) {
 }
 
 func TestRefresh(t *testing.T) {
-	t.Run("missing cookie", func(t *testing.T) {
+	t.Run("missing token (no cookie, no body)", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 		ac, _, _, _, _ := newAuthCtrl(ctrl)
 
@@ -148,6 +150,37 @@ func TestRefresh(t *testing.T) {
 		ac.Refresh(ctx)
 
 		assert.Equal(t, http.StatusUnauthorized, rec.Code)
+	})
+
+	t.Run("success via body (mobile)", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+		ac, mockUserService, mockAuthRepo, _, _ := newAuthCtrl(ctrl)
+
+		user := testutil.NewUserFixture()
+		validToken := &entity.RefreshTokenEntity{
+			ID:        uuid.New(),
+			UserID:    uuid.New(),
+			TokenHash: "somehash",
+			ExpiresAt: time.Now().Add(1 * time.Hour),
+		}
+
+		mockAuthRepo.EXPECT().FindByHash(gomock.Any(), gomock.Any()).Return(validToken, nil)
+		mockAuthRepo.EXPECT().DeleteByHash(gomock.Any(), gomock.Any()).Return(nil)
+		mockUserService.EXPECT().FindByID(gomock.Any(), validToken.UserID.String()).Return(user, nil)
+		mockAuthRepo.EXPECT().Save(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(nil)
+
+		ctx, rec := testutil.NewTestContext()
+		testutil.MakePost(ctx, nil, map[string]any{
+			"refresh_token": "sometoken",
+		})
+
+		ac.Refresh(ctx)
+
+		assert.Equal(t, http.StatusOK, rec.Code)
+		var body map[string]any
+		json.Unmarshal(rec.Body.Bytes(), &body)
+		assert.NotNil(t, body["access_token"])
+		assert.NotNil(t, body["refresh_token"])
 	})
 
 	t.Run("invalid token - not found in db", func(t *testing.T) {
@@ -213,6 +246,22 @@ func TestLogout(t *testing.T) {
 
 		ctx, rec := testutil.NewTestContext()
 		testutil.MakePost(ctx, nil, nil)
+
+		ac.Logout(ctx)
+
+		assert.Equal(t, http.StatusOK, rec.Code)
+	})
+
+	t.Run("success with body (mobile)", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+		ac, _, mockAuthRepo, _, _ := newAuthCtrl(ctrl)
+
+		mockAuthRepo.EXPECT().DeleteByHash(gomock.Any(), gomock.Any()).Return(nil)
+
+		ctx, rec := testutil.NewTestContext()
+		testutil.MakePost(ctx, nil, map[string]any{
+			"refresh_token": "sometoken",
+		})
 
 		ac.Logout(ctx)
 
