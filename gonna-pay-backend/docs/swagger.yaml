@@ -80,6 +80,13 @@ definitions:
     - password
     - phone
     type: object
+  request.ForgotPasswordRequest:
+    properties:
+      email:
+        type: string
+    required:
+    - email
+    type: object
   request.LoginRequest:
     properties:
       email:
@@ -89,6 +96,27 @@ definitions:
     required:
     - email
     - password
+    type: object
+  request.LogoutRequest:
+    properties:
+      refresh_token:
+        type: string
+    type: object
+  request.RefreshRequest:
+    properties:
+      refresh_token:
+        type: string
+    type: object
+  request.ResetPasswordRequest:
+    properties:
+      password:
+        minLength: 6
+        type: string
+      token:
+        type: string
+    required:
+    - password
+    - token
     type: object
   request.UpdateContactRequest:
     properties:
@@ -116,6 +144,8 @@ definitions:
         - Others
         type: string
       costName:
+        type: string
+      groupId:
         type: string
       ownerPercentage:
         type: number
@@ -155,6 +185,13 @@ definitions:
         type: string
       phone:
         type: string
+    type: object
+  request.VerifyEmailRequest:
+    properties:
+      token:
+        type: string
+    required:
+    - token
     type: object
   response.ContactFrequencyResponse:
     properties:
@@ -409,19 +446,43 @@ definitions:
       message:
         type: string
     type: object
-host: localhost:3333
 info:
   contact: {}
   description: API de gestão financeira e divisão de custos
   title: Gonna Pay API
   version: "1.0"
 paths:
+  /auth/forgot-password:
+    post:
+      consumes:
+      - application/json
+      description: Envia e-mail com link para redefinição de senha. Sempre retorna
+        200 para não revelar se o e-mail existe
+      parameters:
+      - description: E-mail do usuário
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.ForgotPasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: message
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Esqueci minha senha
+      tags:
+      - auth
   /auth/login:
     post:
       consumes:
       - application/json
-      description: Autentica o usuário e retorna cookies de sessão (access_token e
-        refresh_token)
+      description: Autentica o usuário. Retorna cookies HttpOnly (web) e tokens no
+        body (mobile)
       parameters:
       - description: Credenciais do usuário
         in: body
@@ -433,7 +494,7 @@ paths:
       - application/json
       responses:
         "200":
-          description: message e user
+          description: message, user, access_token, refresh_token
           schema:
             additionalProperties: true
             type: object
@@ -454,7 +515,16 @@ paths:
       - auth
   /auth/logout:
     post:
-      description: Invalida o refresh_token e limpa os cookies de sessão
+      consumes:
+      - application/json
+      description: Invalida o refresh_token e limpa os cookies de sessão. Aceita o
+        refresh_token via cookie (web) ou body (mobile)
+      parameters:
+      - description: Refresh token (mobile — alternativa ao cookie)
+        in: body
+        name: body
+        schema:
+          $ref: '#/definitions/request.LogoutRequest'
       produces:
       - application/json
       responses:
@@ -493,6 +563,7 @@ paths:
             $ref: '#/definitions/rest_errors.RestErrors'
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Deletar conta
       tags:
       - auth
@@ -519,6 +590,7 @@ paths:
             $ref: '#/definitions/rest_errors.RestErrors'
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Buscar perfil
       tags:
       - auth
@@ -564,21 +636,29 @@ paths:
             $ref: '#/definitions/rest_errors.RestErrors'
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Atualizar perfil
       tags:
       - auth
   /auth/refresh:
     post:
-      description: Gera um novo access_token usando o cookie refresh_token. O refresh_token
-        antigo é invalidado (rotação)
+      consumes:
+      - application/json
+      description: Gera um novo access_token. Aceita o refresh_token via cookie (web)
+        ou body (mobile). O token antigo é invalidado (rotação)
+      parameters:
+      - description: Refresh token (mobile — alternativa ao cookie)
+        in: body
+        name: body
+        schema:
+          $ref: '#/definitions/request.RefreshRequest'
       produces:
       - application/json
       responses:
         "200":
-          description: message
+          description: message, access_token, refresh_token
           schema:
-            additionalProperties:
-              type: string
+            additionalProperties: true
             type: object
         "401":
           description: Unauthorized
@@ -589,6 +669,79 @@ paths:
           schema:
             $ref: '#/definitions/rest_errors.RestErrors'
       summary: Refresh token
+      tags:
+      - auth
+  /auth/reset-password:
+    post:
+      consumes:
+      - application/json
+      description: Valida o token de reset e atualiza a senha do usuário
+      parameters:
+      - description: Token e nova senha
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.ResetPasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: message
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/rest_errors.RestErrors'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/rest_errors.RestErrors'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/rest_errors.RestErrors'
+      summary: Redefinir senha
+      tags:
+      - auth
+  /auth/verify-email:
+    post:
+      consumes:
+      - application/json
+      description: Valida o token de verificação de e-mail e marca o usuário como
+        verificado
+      parameters:
+      - description: Token de verificação
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.VerifyEmailRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: message
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/rest_errors.RestErrors'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/rest_errors.RestErrors'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/rest_errors.RestErrors'
+      summary: Verificar e-mail
       tags:
       - auth
   /contact:
@@ -1045,6 +1198,10 @@ paths:
         in: query
         name: maxValue
         type: number
+      - description: Filtrar por ID do grupo
+        in: query
+        name: groupId
+        type: string
       produces:
       - application/json
       responses:
@@ -1552,9 +1709,12 @@ paths:
       summary: Listar usuários
       tags:
       - users
-schemes:
-- http
 securityDefinitions:
+  BearerAuth:
+    description: 'Bearer token para clientes mobile. Formato: "Bearer <token>"'
+    in: header
+    name: Authorization
+    type: apiKey
   CookieAuth:
     in: cookie
     name: access_token
