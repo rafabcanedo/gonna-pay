@@ -23,3 +23,11 @@ type ResetPasswordRequest struct {
 	Token    string `json:"token"    binding:"required"`
 	Password string `json:"password" binding:"required,min=6"`
 }
+
+type RefreshRequest struct {
+	RefreshToken string `json:"refresh_token"`
+}
+
+type LogoutRequest struct {
+	RefreshToken string `json:"refresh_token"`
+}
